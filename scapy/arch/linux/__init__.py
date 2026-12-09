@@ -217,7 +217,7 @@ class L2Socket(SuperSocket):
                  monitor=None,  # type: Optional[Any]
                  ):
         # type: (...) -> None
-        self.iface = network_name(iface or conf.iface)
+        self.iface = iface or conf.iface
         self.type = type
         self.promisc = conf.sniff_promisc if promisc is None else promisc
         self.ins = socket.socket(
@@ -236,7 +236,7 @@ class L2Socket(SuperSocket):
                     raise Scapy_Exception("Cannot set filter: %s" % ex)
         if self.promisc:
             set_promisc(self.ins, self.iface)
-        self.ins.bind((self.iface, type))
+        self.ins.bind((network_name(self.iface), type))
         _flush_fd(self.ins.fileno())
         self.ins.setsockopt(
             socket.SOL_SOCKET,
